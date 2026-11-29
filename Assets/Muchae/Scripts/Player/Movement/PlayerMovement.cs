@@ -33,9 +33,17 @@ namespace muchae
         private Animator _anim;
 
         [Header("애니메이션")]
-        [SerializeField] private float _animDampTime = 0.1f;      // 값이 작으면 입력 변화에 빠르게 반응, 애니메이션 파라미터를 부드럽게 보간하기 위한 Damp 변수           
-        [SerializeField] private float _idleTimer;                // idle 애니메이션 변환 타이머
-        [SerializeField] private float _idleCrossFadeDuration = 0.25f; 
+        [SerializeField] private float _animDampTime = 0.1f;                // 값이 작으면 입력 변화에 빠르게 반응, 애니메이션 파라미터를 부드럽게 보간하기 위한 Damp 변수           
+        // [SerializeField] private float _idleTimer;                       // idle 애니메이션 변환 타이머
+        [SerializeField] private float _idleCrossFadeDuration = 0.25f;
+
+        [Header("보드")]
+        [SerializeField] private float _boardMountRunTime;                  // 달리다가 보드로 변환하기 까지의 타이머
+        [SerializeField] private float _runDuration;
+
+        public float RunDuration => _runDuration;
+        public float BoardMountRunTime => _boardMountRunTime;
+        
 
         public float CurrentSpeed { get; set; }
         public bool IsGrounded { get; private set; }
@@ -52,7 +60,7 @@ namespace muchae
         // 바닥 체크
         private Vector3 GroundCheckPosition => transform.position + Vector3.down * _groundCheckYOffset;
 
-        #region 플레이어 FSM
+#region 플레이어 FSM
         private PlayerStateBase _currentState;
         
 
@@ -68,8 +76,15 @@ namespace muchae
             Animator.StringToHash("Base Layer.Locomotion.IdleVariants.Idle3")
         };
 
-#endregion
+        #endregion
 
+        private void OnEnable()
+        {
+            // 다시 기본 PlayerMovement로 전환되었을때를 위해 초기화
+            _runDuration = 0f;
+
+            ChangeState(IdleState);
+        }
 
         private void Awake()
         {
@@ -77,7 +92,7 @@ namespace muchae
             _pInput = GetComponent<PlayerInputReader>();
             _playerCamera = GetComponent<PlayerCameraLook>();
             _anim = GetComponentInChildren<Animator>();
-            if(_anim == null)
+            if (_anim == null)
             {
                 Debug.LogWarning("[PlayerMovement] Animator 컴포넌트를 참조할 수 없습니다.", this);
                 enabled = false;
@@ -95,7 +110,7 @@ namespace muchae
             _currentState?.UpdateState(this);
             Move();
 
-            _idleTimer = IdleState.IdleTimer;
+            UpdateRunDuration();
         }
 
         public void ChangeState(PlayerStateBase newState)
@@ -174,6 +189,7 @@ namespace muchae
         }
         #endregion
 
+#region 움직임
         private void Move()
         {
             // 바닥체크 
@@ -244,6 +260,21 @@ namespace muchae
                 _verticalVelocity += _gravity * Time.deltaTime;
             }
         }
+
+        private void UpdateRunDuration()
+        {
+            // 달리기 입력이 있으면 보드로 전환용 타이머 시작
+            if (RunInput && MoveInput.sqrMagnitude > 0.01f)
+            {
+                _runDuration += Time.deltaTime;
+            }
+            else
+            {
+                _runDuration = 0f;
+            }
+        }
+
+#endregion
 
         private bool CheckGrounded()
         {

@@ -22,7 +22,7 @@ namespace muchae
         public void OnMove(InputValue value)
         {
             _moveInput = value.Get<Vector2>();
-             Debug.Log($"Move 입력: {_moveInput}");
+            // Debug.Log($"Move 입력: {_moveInput}");
         }
 
         // public void OnLook(InputValue value) 추후에 추가할 것 
