@@ -20,14 +20,34 @@ MonoBehaviour:
         keys:
         - globalObjectIdString: GlobalObjectId_V1-2-a1150cd0972daff499e55b924f30f733-1849793617-0
         - globalObjectIdString: GlobalObjectId_V1-2-a1150cd0972daff499e55b924f30f733-816119387-0
+        - globalObjectIdString: GlobalObjectId_V1-2-a1150cd0972daff499e55b924f30f733-1998883607-0
+        - globalObjectIdString: GlobalObjectId_V1-2-a1150cd0972daff499e55b924f30f733-1876786035-0
+        - globalObjectIdString: GlobalObjectId_V1-2-a1150cd0972daff499e55b924f30f733-847293889-0
+        - globalObjectIdString: GlobalObjectId_V1-2-a1150cd0972daff499e55b924f30f733-93872747-0
         values:
         - colorIndex: 0
           iconNameOrGuid: Settings Icon
           isIconRecursive: 0
           isColorRecursive: 0
         - colorIndex: 2
-          iconNameOrGuid: 
+          iconNameOrGuid: AvatarMask On Icon
           isIconRecursive: 0
           isColorRecursive: 1
+        - colorIndex: 0
+          iconNameOrGuid: PreMatQuad
+          isIconRecursive: 0
+          isColorRecursive: 0
+        - colorIndex: 3
+          iconNameOrGuid: 
+          isIconRecursive: 0
+          isColorRecursive: 0
+        - colorIndex: 3
+          iconNameOrGuid: 
+          isIconRecursive: 0
+          isColorRecursive: 0
+        - colorIndex: 3
+          iconNameOrGuid: 
+          isIconRecursive: 0
+          isColorRecursive: 0
   bookmarks: []
   bookmarkedScenePaths: []

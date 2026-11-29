@@ -17,7 +17,7 @@ namespace muchae
 
         public override void EnterState(PlayerMovement movement)
         {
-            Debug.Log("현재 상태 : 기본");
+            // Debug.Log("[PlayerIdleState] 현재 상태 : 기본");
 
             // Animator의 플레이어 상태를 Idle로 설정
             movement.SetAnimationState(PlayerAnimationState.Idle);

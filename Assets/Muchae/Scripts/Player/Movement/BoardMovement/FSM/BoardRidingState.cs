@@ -8,12 +8,10 @@ namespace muchae
         public override void EnterState(PlayerBoardMovement bMovement)
         {
         }
-
-        public override void ExitState(PlayerBoardMovement bMovement)
+        public override void UpdateState(PlayerBoardMovement bMovement)
         {
         }
-
-        public override void UpdateState(PlayerBoardMovement bMovement)
+        public override void ExitState(PlayerBoardMovement bMovement)
         {
         }
     }
