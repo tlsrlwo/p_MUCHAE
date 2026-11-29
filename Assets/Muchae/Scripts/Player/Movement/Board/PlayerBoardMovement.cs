@@ -17,7 +17,8 @@ namespace muchae
         #endregion
 
         private void OnEnable()
-        {
+        {   
+            // 현재는 임시로 _storedState로 설정해놨지만, 추후에는 가장 마지막 state상태를 기억해뒀다가 해당 state로 초기화하는 것이 필요함
             ChangeState(_storedState);
         }
 
