@@ -5,6 +5,66 @@ namespace muchae
     public class BoardController : MonoBehaviour
     {
         // 플레이어가 안 타고 있을때 && 거치대에 보관되어있지 않을 때 보드의 움직임에 대한 구현
-        
+        [Header("참조")]
+        [SerializeField] private Animator _anim;
+
+        [Header("보드 튕김 애니메이션")]
+        [SerializeField] private string[] _fallAnimationPaths;
+        [SerializeField] private float _transitionDuration = 0.1f;
+
+        private int[] _fallAnimationHashes;
+
+        public bool IsDetached { get; private set; }
+
+        private void Awake()
+        {
+            // 배열의 길이를 지정
+            _fallAnimationHashes = new int[_fallAnimationPaths.Length];
+
+            // 모든 _fallAnimationHashes를 검사 후 (String)애니메이션 이름 을 (int)해쉬값으로 변환
+            for (int i = 0; i < _fallAnimationPaths.Length; i++)
+            {
+                _fallAnimationHashes[i] = Animator.StringToHash(_fallAnimationPaths[i]);
+            }
+        }
+
+        // 보드를 플레이어에게 부착
+        public void AttachTo(Transform socket)
+        {
+            if (socket == null)
+                return;
+
+            // 보드의 부모를 소켓으로 지정
+            transform.SetParent(socket);
+            transform.localPosition = Vector3.zero;                 // 위치값을 거치대오브젝트의 transform 으로 초기화
+            transform.localRotation = Quaternion.identity;          // 회전값을 거치대오브젝트의 rotation 으로 초기화
+
+            // (거치대와)떨어져있지 않음
+            IsDetached = false;
+        }
+
+        // 플레이어의 자식상태에서 떨어짐
+        public void DetachFromPlayer()
+        {
+            // 오브젝트의 부모를 월드로 변경
+            transform.SetParent(null, true);
+            IsDetached = true;
+
+            PlayRandomFallAnimation();
+        }
+
+        // 랜덤으로 충돌 애니메이션 재생
+        private void PlayRandomFallAnimation()
+        {
+            // 오류 방지
+            if (_fallAnimationHashes.Length == 0)
+                return;
+
+            // 랜덤 값을 지정해줌
+            int index = Random.Range(0, _fallAnimationHashes.Length);
+
+            // 자연스럽게 애니메이션이 끝날때 전환
+            _anim.CrossFadeInFixedTime(_fallAnimationHashes[index], _transitionDuration);
+        }
     }
 }

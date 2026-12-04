@@ -1,3 +1,4 @@
+using Unity.VisualScripting;
 using UnityEngine;
 
 namespace muchae
@@ -8,6 +9,10 @@ namespace muchae
 
         [Header("참조")]
         private BoardStateBase _currentState;
+        [SerializeField] private Animator _anim;
+        public Animator Animator => _anim;
+
+        public Vector2 MoveInput => _inputReader.MoveInput;
 
         [Header("보드 참조")]
         [SerializeField] private Transform _boardSocketTransform;                       // 보드가 거치대에 있어야 할 위치
@@ -20,11 +25,43 @@ namespace muchae
         public Transform BoardRideAnchor => _boardRideAnchor;
         public BoardController BoardController => _boardController;
 
+        [Header("보드 이동 관련 변수")]
+        [SerializeField] private float _boardSpeed = 6f;                                // 보드 기본 속도
+        [SerializeField] private float _pushSpeed = 1f;                                 // 지면을 밀 때 추가되는 속도값
+        [SerializeField] private float _acceleration = 3f;                              // 가속도
+        [SerializeField] private float _deceleration = 2f;                              // 입력이 사라질 시 감속
+        [SerializeField] private float _currentSpeed = 0f;                              // 현재 속도
+        [SerializeField] private float _rotationSmoothTime = 0.12f;
+
+        public float BoardSpeed => _boardSpeed;
+        public float Deceleration => _deceleration;
+        public float CurrentSpeed => _currentSpeed;
+
+
+        [Header("지면 검사")]
+        [SerializeField] private float _gravity = -9.81f;
+        [SerializeField] private float _groundCheckRadius = 0.2f;
+        [SerializeField] private float _groundCheckYOffset = 0.1f;
+        [SerializeField] private LayerMask _groundLayer;
+
+        private Vector3 GroundCheckPosition => transform.position + Vector3.down * _groundCheckYOffset;
+
+        public float Gravity => _gravity;
+
+        [Header("참조")]
+        [SerializeField] private PlayerInputReader _inputReader;
+        [SerializeField] private CharacterController _cController;
+
+        public CharacterController cController => _cController;
+
+
 
         #region 보드 FSM
         public BoardStoredState _storedState = new BoardStoredState();                  // 거치대에 보드가 보관되어있는 상태
         public BoardMountingState _mountingState = new BoardMountingState();            // 거치대에서 빼서 보드를 탑승하려는 상태
-        private BoardRidingState _ridingState = new BoardRidingState();                 // 보드를 타고 있는 상태
+        public BoardRidingState _ridingState = new BoardRidingState();                 // 보드를 타고 있는 상태
+        private BoardFallingState _fallingState = new BoardFallingState();              // 보드를 타다가 떨어지는 상태
+        private BoardRecoveringState _recoveringState = new BoardRecoveringState();     // 바닥에 떨어진 보드를 회수하는 상태
 
         #endregion
 
@@ -38,6 +75,11 @@ namespace muchae
 
         private void Awake()
         {
+            _anim = GetComponent<Animator>();
+            _inputReader = GetComponent<PlayerInputReader>();
+            _cController = GetComponent<CharacterController>();
+
+
             enabled = false;
         }
 
@@ -73,6 +115,25 @@ namespace muchae
 
             _currentState = newState;
             _currentState.EnterState(this);
+        }
+
+        // 지면 검사
+        public bool IsGrounded()
+        {
+            return Physics.CheckSphere(
+                GroundCheckPosition,
+                _groundCheckRadius,
+                _groundLayer
+            );
+        }
+
+        private void OnDrawGizmosSelected()
+        {
+            Gizmos.color = Color.blue;
+            Gizmos.DrawWireSphere(
+                transform.position + Vector3.down * _groundCheckYOffset,
+                _groundCheckRadius
+            );
         }
     }
 }

@@ -1262,10 +1262,25 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7cbd0ab21470f694380d4e9391faa4bc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::muchae.PlayerBoardMovement
+  _anim: {fileID: 0}
   _boardSocketTransform: {fileID: 1876786036}
   _boardHandSocket: {fileID: 0}
   _boardRideAnchor: {fileID: 93872748}
   _boardController: {fileID: 1998883609}
+  _boardSpeed: 6
+  _pushSpeed: 1
+  _acceleration: 3
+  _deceleration: 2
+  _currentSpeed: 0
+  _rotationSmoothTime: 0.12
+  _gravity: -9.81
+  _groundCheckRadius: 0.2
+  _groundCheckYOffset: 0.1
+  _groundLayer:
+    serializedVersion: 2
+    m_Bits: 64
+  _inputReader: {fileID: 0}
+  _cController: {fileID: 0}
 --- !u!1 &847293889
 GameObject:
   m_ObjectHideFlags: 0
@@ -2330,14 +2345,14 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1876786035}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.27327192, y: 0.18482646, z: -0.6702833, w: 0.66474205}
-  m_LocalPosition: {x: 0.18854348, y: -0.13509265, z: -0.017740566}
+  m_LocalRotation: {x: 0.61436945, y: 0.56019, z: -0.351637, w: 0.43021956}
+  m_LocalPosition: {x: 0.18316339, y: -0.12894788, z: 0.018111333}
   m_LocalScale: {x: 0.6666667, y: 0.66666657, z: 0.6666667}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1998883608}
   m_Father: {fileID: 6238480307584730938}
-  m_LocalEulerAnglesHint: {x: 217.668, y: 8.764999, z: -93.47}
+  m_LocalEulerAnglesHint: {x: 112.692, y: -7.4379883, z: -89.67401}
 --- !u!1 &1935505295
 GameObject:
   m_ObjectHideFlags: 0
@@ -2478,6 +2493,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7ee03e462cf1a9141a1dd9479a5fb738, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::muchae.BoardController
+  _anim: {fileID: 0}
+  _fallAnimationPaths: []
+  _transitionDuration: 0.1
 --- !u!65 &1998883610
 BoxCollider:
   m_ObjectHideFlags: 0
