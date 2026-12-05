@@ -75,7 +75,7 @@ namespace muchae
 
         private void Awake()
         {
-            _anim = GetComponent<Animator>();
+            _anim = GetComponentInChildren<Animator>();
             _inputReader = GetComponent<PlayerInputReader>();
             _cController = GetComponent<CharacterController>();
 
