@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Animations.Rigging;
 
 namespace muchae
 {
@@ -13,6 +14,14 @@ namespace muchae
         private PlayerBoardMovement _pBoardMovement;
 
 
+        [Header("HandIK")]
+        [SerializeField] private TwoBoneIKConstraint leftHandIK;
+        [SerializeField] private TwoBoneIKConstraint rightHandIK; 
+
+         [SerializeField] private float _ikBlendStartTime = 2f;
+        [SerializeField] private float _ikBlendDuration = 0.5f;
+
+
         private void Awake()
         {
             _inputReader = GetComponent<PlayerInputReader>();
@@ -25,14 +34,16 @@ namespace muchae
             // 처음 기본 상태는 일반 움직임 모드
             _playerMovement.enabled = true;
             _pBoardMovement.enabled = false;
+
+            SetHandIKWeight(0f);
         }
 
         private void Update()
         {
-            if (_playerMovement != enabled)
-            {
+            if (!_playerMovement.enabled)
                 return;
-            }
+
+            UpdateHandIK();
             
             if(_playerMovement.RunDuration >= _playerMovement.BoardMountRunTime)
             {
@@ -41,16 +52,45 @@ namespace muchae
             }
         }
 
+        private void UpdateHandIK()
+        {
+            float runDuration = _playerMovement.RunDuration;
+
+            // IK활성화 시작 전
+
+            if (runDuration < _ikBlendStartTime)
+            {
+                // weight를 0으로 설정
+                SetHandIKWeight(0f);
+                return;
+            }
+
+            // 0~1 사이 보간 비율 계산
+            float blend = Mathf.Clamp01((runDuration - _ikBlendStartTime) / _ikBlendDuration);
+
+            // 부드러운 보간 곡선 적용
+            blend = Mathf.SmoothStep(0f, 1f, blend);
+
+            SetHandIKWeight(blend);
+        }
+
+        private void SetHandIKWeight(float weightValue)
+        {
+            rightHandIK.weight = weightValue;
+            leftHandIK.weight = weightValue;
+        }
+
+
         public void SwitchToBoardMovement()
         {
             // 기본움직임이 활성화되어있을 경우에만 작동
-            if (_playerMovement != enabled)
+            if (!_playerMovement.enabled)
             {
                 return;
             }
 
             // 타이머 기준을 넘었을 경우에만 작동
-            if(_playerMovement.RunDuration < _playerMovement.BoardMountRunTime)
+            if (_playerMovement.RunDuration < _playerMovement.BoardMountRunTime)
             {
                 return;
             }

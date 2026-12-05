@@ -70,7 +70,7 @@ namespace muchae
             // 현재는 임시로 _storedState로 설정해놨지만, 추후에는 가장 마지막 state상태를 기억해뒀다가 해당 state로 초기화하는 것이 필요함
             ChangeState(_storedState);
 
-            ChangeState(_mountingState);
+            //ChangeState(_mountingState);
         }
 
         private void Awake()
@@ -115,6 +115,19 @@ namespace muchae
 
             _currentState = newState;
             _currentState.EnterState(this);
+        }
+
+        public void DetachBoard()
+        {
+            if (_boardController == null)
+                return;
+
+            _boardController.DetachFromPlayer();
+        }
+
+        public void CompleteBoardMounting()
+        {
+            ChangeState(_ridingState);
         }
 
         // 지면 검사

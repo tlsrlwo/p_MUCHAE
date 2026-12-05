@@ -50,7 +50,7 @@ namespace muchae
             transform.SetParent(null, true);
             IsDetached = true;
 
-            PlayRandomFallAnimation();
+            // PlayRandomFallAnimation();
         }
 
         // 랜덤으로 충돌 애니메이션 재생

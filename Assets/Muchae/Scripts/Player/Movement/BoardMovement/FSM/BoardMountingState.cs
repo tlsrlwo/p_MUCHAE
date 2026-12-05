@@ -14,6 +14,7 @@ namespace muchae
             if (board == null)
             {
                 Debug.LogError("[BoardMountingState] 보드를 참조할 수 없음");
+                return;
             }
 
             // 보드 탑승 애니메이션 재생
