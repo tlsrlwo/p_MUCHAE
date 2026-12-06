@@ -16,14 +16,17 @@ namespace muchae
 
         [Header("보드 참조")]
         [SerializeField] private Transform _boardSocketTransform;                       // 보드가 거치대에 있어야 할 위치
-        [SerializeField] private Transform _boardHandSocket;                            // 플레이어가 보드를 만질 때 손의 위치
         [SerializeField] private Transform _boardRideAnchor;                            // 보드가 위치해야 할 플레이어의 발 밑 위치
         [SerializeField] private BoardController _boardController;
+        [SerializeField] private Transform _boardPlacementPoint;
+        [SerializeField] private Transform _boardMovementPoint;
+
 
         public Transform BoardSocketTransform => _boardSocketTransform;
-        public Transform BoardHandSocket => _boardHandSocket;
         public Transform BoardRideAnchor => _boardRideAnchor;
         public BoardController BoardController => _boardController;
+        public Transform BoardPlacementPoint => _boardPlacementPoint;
+        public Transform BoardMovementPoint => _boardMovementPoint;
 
         [Header("보드 이동 관련 변수")]
         [SerializeField] private float _boardSpeed = 6f;                                // 보드 기본 속도
@@ -73,6 +76,11 @@ namespace muchae
             //ChangeState(_mountingState);
         }
 
+        public void StartMountingState()
+        {
+            ChangeState(_mountingState);
+        }
+
         private void Awake()
         {
             _anim = GetComponentInChildren<Animator>();
@@ -120,9 +128,12 @@ namespace muchae
         public void DetachBoard()
         {
             if (_boardController == null)
+            {
+                Debug.LogWarning("[PlayerBoardMovement] 보드 또는 배치 위치가 없습니다.");
                 return;
+            }
 
-            _boardController.DetachFromPlayer();
+            _boardController.DetachAndPlace(_boardPlacementPoint);
         }
 
         public void CompleteBoardMounting()

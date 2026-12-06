@@ -28,6 +28,8 @@ namespace muchae
             boardTransform.localRotation = Quaternion.identity;
 
             Debug.Log("[BoardStoredState] 기본적인 할당 완료!");
+
+            bMovement.ChangeState(bMovement._mountingState);
         }
         
         public override void UpdateState(PlayerBoardMovement bMovement)

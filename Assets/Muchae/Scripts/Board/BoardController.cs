@@ -43,14 +43,24 @@ namespace muchae
             IsDetached = false;
         }
 
+        public void DetachAndPlace(Transform placementPoint)
+        {
+            if (placementPoint == null)
+            {
+                return;
+            }
+
+            // DetachFromPlayer();
+
+            transform.SetPositionAndRotation(placementPoint.position, placementPoint.rotation);
+        }
+
         // 플레이어의 자식상태에서 떨어짐
         public void DetachFromPlayer()
         {
             // 오브젝트의 부모를 월드로 변경
             transform.SetParent(null, true);
             IsDetached = true;
-
-            // PlayRandomFallAnimation();
         }
 
         // 랜덤으로 충돌 애니메이션 재생

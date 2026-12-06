@@ -21,6 +21,8 @@ namespace muchae
          [SerializeField] private float _ikBlendStartTime = 2f;
         [SerializeField] private float _ikBlendDuration = 0.5f;
 
+        [SerializeField] private bool _isHandIKReleased;
+
 
         private void Awake()
         {
@@ -35,14 +37,15 @@ namespace muchae
             _playerMovement.enabled = true;
             _pBoardMovement.enabled = false;
 
-            SetHandIKWeight(0f);
+            ResetHandIK();
         }
 
         private void Update()
         {
             if (!_playerMovement.enabled)
-                return;
+                return;                
 
+            // 달리지 않는동안 IK를 0으로 고정
             UpdateHandIK();
             
             if(_playerMovement.RunDuration >= _playerMovement.BoardMountRunTime)
@@ -54,10 +57,12 @@ namespace muchae
 
         private void UpdateHandIK()
         {
+            if (_isHandIKReleased)
+                return;            
+
             float runDuration = _playerMovement.RunDuration;
 
             // IK활성화 시작 전
-
             if (runDuration < _ikBlendStartTime)
             {
                 // weight를 0으로 설정
@@ -74,10 +79,25 @@ namespace muchae
             SetHandIKWeight(blend);
         }
 
+        // 손 iK를 지정된 매개변수값으로 조절
         private void SetHandIKWeight(float weightValue)
         {
             rightHandIK.weight = weightValue;
             leftHandIK.weight = weightValue;
+        }
+
+        // 보드를 놓을 때 ik 를 0으로 설정하기 위한 함수
+        public void ReleaseHandIK()
+        {
+            _isHandIKReleased = true;
+            SetHandIKWeight(0f);
+        }
+
+        // handIK를 다시 초기화
+        public void ResetHandIK()
+        {
+            _isHandIKReleased = false;
+            SetHandIKWeight(0f);
         }
 
 
@@ -95,8 +115,10 @@ namespace muchae
                 return;
             }
 
+            //ResetHandIK();
+
             _playerMovement.enabled = false;
-            _pBoardMovement.enabled = true;
+            _pBoardMovement.enabled = true;            
         }
 
         public void SwitchToNormalMovement()
