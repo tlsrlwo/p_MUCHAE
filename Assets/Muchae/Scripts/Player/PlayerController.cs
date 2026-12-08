@@ -1,3 +1,4 @@
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.Animations.Rigging;
 
@@ -12,16 +13,20 @@ namespace muchae
         private PlayerInputReader _inputReader;
         private PlayerMovement _playerMovement;
         private PlayerBoardMovement _pBoardMovement;
-
+        private CharacterController _cController;
 
         [Header("HandIK")]
         [SerializeField] private TwoBoneIKConstraint leftHandIK;
-        [SerializeField] private TwoBoneIKConstraint rightHandIK; 
+        [SerializeField] private TwoBoneIKConstraint rightHandIK;
 
-         [SerializeField] private float _ikBlendStartTime = 2f;
+        [SerializeField] private float _ikBlendStartTime = 2f;
         [SerializeField] private float _ikBlendDuration = 0.5f;
 
         [SerializeField] private bool _isHandIKReleased;
+
+        [Header("보드")]
+        [SerializeField] private float _normalCenterY = 1f;
+        [SerializeField] private float _boardCenterY = 0.9f;
 
 
         private void Awake()
@@ -29,6 +34,7 @@ namespace muchae
             _inputReader = GetComponent<PlayerInputReader>();
             _playerMovement = GetComponent<PlayerMovement>();
             _pBoardMovement = GetComponent<PlayerBoardMovement>();
+            _cController = GetComponent<CharacterController>();
         }
 
         private void Start()
@@ -43,12 +49,12 @@ namespace muchae
         private void Update()
         {
             if (!_playerMovement.enabled)
-                return;                
+                return;
 
             // 달리지 않는동안 IK를 0으로 고정
             UpdateHandIK();
-            
-            if(_playerMovement.RunDuration >= _playerMovement.BoardMountRunTime)
+
+            if (_playerMovement.RunDuration >= _playerMovement.BoardMountRunTime)
             {
                 // 달리기 입력이 BoardMountRunTime을 넘어갈 경우 보드 이동으로 전환
                 SwitchToBoardMovement();
@@ -58,7 +64,7 @@ namespace muchae
         private void UpdateHandIK()
         {
             if (_isHandIKReleased)
-                return;            
+                return;
 
             float runDuration = _playerMovement.RunDuration;
 
@@ -105,26 +111,37 @@ namespace muchae
         {
             // 기본움직임이 활성화되어있을 경우에만 작동
             if (!_playerMovement.enabled)
-            {
                 return;
-            }
+
 
             // 타이머 기준을 넘었을 경우에만 작동
             if (_playerMovement.RunDuration < _playerMovement.BoardMountRunTime)
-            {
                 return;
-            }
 
-            //ResetHandIK();
+
+            ResetHandIK();
+
+            // 보드의 높이만큼 플레이어의 위치를 위로 올리기 위해 center값을 조정
+            _cController.center = new Vector3(
+                    _cController.center.x,
+                    _boardCenterY,
+                    _cController.center.z
+                );
 
             _playerMovement.enabled = false;
-            _pBoardMovement.enabled = true;            
+            _pBoardMovement.enabled = true;
         }
 
         public void SwitchToNormalMovement()
         {
             _pBoardMovement.enabled = false;
             _playerMovement.enabled = true;
+
+            _cController.center = new Vector3(
+                _cController.center.x,
+                _normalCenterY,
+                _cController.center.z
+            );
         }
     }
 }

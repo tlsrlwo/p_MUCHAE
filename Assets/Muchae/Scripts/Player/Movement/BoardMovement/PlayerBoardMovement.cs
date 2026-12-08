@@ -10,7 +10,10 @@ namespace muchae
         [Header("참조")]
         private BoardStateBase _currentState;
         [SerializeField] private Animator _anim;
+        private PlayerController _pController;
         public Animator Animator => _anim;
+        public PlayerController PController => _pController;
+
 
         public Vector2 MoveInput => _inputReader.MoveInput;
 
@@ -29,7 +32,7 @@ namespace muchae
         public Transform BoardMovementPoint => _boardMovementPoint;
 
         [Header("보드 이동 관련 변수")]
-        [SerializeField] private float _boardSpeed = 6f;                                // 보드 기본 속도
+        [SerializeField] private float _boardSpeed = 8f;                                // 보드 기본 속도
         [SerializeField] private float _pushSpeed = 1f;                                 // 지면을 밀 때 추가되는 속도값
         [SerializeField] private float _acceleration = 3f;                              // 가속도
         [SerializeField] private float _deceleration = 2f;                              // 입력이 사라질 시 감속
@@ -39,6 +42,12 @@ namespace muchae
         public float BoardSpeed => _boardSpeed;
         public float Deceleration => _deceleration;
         public float CurrentSpeed => _currentSpeed;
+
+        [Header("보드 크기")]
+        [SerializeField] private Vector3 _storedBoardScale = new Vector3(4f, 3f, 3f);   // 보드 보관 시 크기
+        [SerializeField] private Vector3 _ridingBoardScale = new Vector3(7f, 5f, 5f);   // 보드의 탑승 시 크기
+        public Vector3 StoredBoardScale => _storedBoardScale;
+        public Vector3 RidingBoardScale => _ridingBoardScale;
 
 
         [Header("지면 검사")]
@@ -86,7 +95,7 @@ namespace muchae
             _anim = GetComponentInChildren<Animator>();
             _inputReader = GetComponent<PlayerInputReader>();
             _cController = GetComponent<CharacterController>();
-
+            _pController = GetComponent<PlayerController>();
 
             enabled = false;
         }
@@ -139,6 +148,7 @@ namespace muchae
         public void CompleteBoardMounting()
         {
             ChangeState(_ridingState);
+            _pController.ReleaseHandIK();
         }
 
         // 지면 검사

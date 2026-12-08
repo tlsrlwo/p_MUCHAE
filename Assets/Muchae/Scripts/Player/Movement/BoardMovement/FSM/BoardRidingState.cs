@@ -17,6 +17,8 @@ namespace muchae
             // 보드를 BoardRideAnchor 의 자식으로 둠
             bMovement.BoardController.AttachTo(bMovement.BoardRideAnchor);
 
+            bMovement.PController.ReleaseHandIK();
+
             bMovement.Animator.CrossFadeInFixedTime("Base Layer.BoardRiding", 0.15f);
 
             // 현재 속도를 보드탑승속도로 지정 (예:PlayerBoardMovement 의 boardSpeed 변수)
@@ -25,7 +27,7 @@ namespace muchae
             // 코루틴으로 속도를 줄였다가 애니메이션 타이밍에 맞춰 다시 속도를 올릴지, 아니면 속도를 지속적으로 줄였다가 
 
             _currentSpeed = 0f;
-            _verticalVelocity = 0f;
+            _verticalVelocity = 0f;            
         }
         public override void UpdateState(PlayerBoardMovement bMovement)
         {
@@ -39,7 +41,6 @@ namespace muchae
 
             // 속도가 줄어들 시 (0에 근접하게), 플레이어 기본 FSM 으로 돌아가지 말고, 보드 idle로 전환. 보드 idle 은 한 발은 보드에 올리고 한 발은 바닥에 붙이고 있는 상태
             Move(bMovement);
-
         }
         private void Move(PlayerBoardMovement bMovement)
         {

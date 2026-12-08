@@ -18,7 +18,8 @@ namespace muchae
 
         private void Awake()
         {
-            // 배열의 길이를 지정
+            /*
+            // 보드의 충돌 애니메이션 배열의 길이를 지정
             _fallAnimationHashes = new int[_fallAnimationPaths.Length];
 
             // 모든 _fallAnimationHashes를 검사 후 (String)애니메이션 이름 을 (int)해쉬값으로 변환
@@ -26,16 +27,20 @@ namespace muchae
             {
                 _fallAnimationHashes[i] = Animator.StringToHash(_fallAnimationPaths[i]);
             }
+            */
         }
+       
 
         // 보드를 플레이어에게 부착
         public void AttachTo(Transform socket)
         {
+            // 부착할 socket(Transform)이 없을 시 종료
             if (socket == null)
                 return;
 
             // 보드의 부모를 소켓으로 지정
-            transform.SetParent(socket);
+            transform.SetParent(socket, false);
+
             transform.localPosition = Vector3.zero;                 // 위치값을 거치대오브젝트의 transform 으로 초기화
             transform.localRotation = Quaternion.identity;          // 회전값을 거치대오브젝트의 rotation 으로 초기화
 
@@ -45,17 +50,14 @@ namespace muchae
 
         public void DetachAndPlace(Transform placementPoint)
         {
-            if (placementPoint == null)
-            {
-                return;
-            }
-
-            // DetachFromPlayer();
+            // 보드를 배치할 바닥 위치가 없으면 중단
+            if (placementPoint == null)            
+                return;            
 
             transform.SetPositionAndRotation(placementPoint.position, placementPoint.rotation);
         }
 
-        // 플레이어의 자식상태에서 떨어짐
+        // 플레이어의 자식상태에서 떨어지게 하는 함수, 부모를 world로 바꿈
         public void DetachFromPlayer()
         {
             // 오브젝트의 부모를 월드로 변경

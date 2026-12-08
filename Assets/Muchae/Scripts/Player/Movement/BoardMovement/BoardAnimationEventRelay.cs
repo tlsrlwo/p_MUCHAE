@@ -31,7 +31,7 @@ namespace muchae
          // 보드 탑승 애니메이션 종료 이벤트
         public void CompleteBoardMounting()
         {
-            // _pBoardMovement?.CompleteBoardMounting();
+            _pBoardMovement?.CompleteBoardMounting();
         }
     }
 }
