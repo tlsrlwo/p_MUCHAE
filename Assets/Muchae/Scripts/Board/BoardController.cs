@@ -48,6 +48,7 @@ namespace muchae
             IsDetached = false;
         }
 
+        // 보드를 지정된 위치에 설정(지정된 위치의 pos와 rot으로)
         public void DetachAndPlace(Transform placementPoint)
         {
             // 보드를 배치할 바닥 위치가 없으면 중단
