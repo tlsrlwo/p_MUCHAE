@@ -4,10 +4,6 @@ namespace muchae
 {
     public class BoardRidingState : BoardStateBase
     {
-        // 보드를 타고 돌아다니는 상태
-        private float _currentSpeed;
-        private float _verticalVelocity;
-        private float _rotationVelocity;
         public override void EnterState(PlayerBoardMovement bMovement)
         {
             Debug.Log("[PlayerRidingState] 보드 탑승!");
@@ -20,7 +16,7 @@ namespace muchae
             bMovement.PController.ReleaseHandIK();
             bMovement.ResetMovement();
 
-            bMovement.Animator.CrossFadeInFixedTime("Base Layer.BoardRiding", 0.15f);
+            bMovement.Animator.CrossFadeInFixedTime("Base Layer.BoardLocomotion.BoardRiding", 0.15f);
 
             // 현재 속도를 보드탑승속도로 지정 (예:PlayerBoardMovement 의 boardSpeed 변수)
 
@@ -39,9 +35,13 @@ namespace muchae
             // 추후에 추가할 것 : 플레이어가 '보드 탑승 중 전투' 기술을 가지고 있지 않을 경우, 공격 키 입력시 보드에서 하차
 
             // 속도가 줄어들 시 (0에 근접하게), 플레이어 기본 FSM 으로 돌아가지 말고, 보드 idle로 전환. 보드 idle 은 한 발은 보드에 올리고 한 발은 바닥에 붙이고 있는 상태
-            
+            if (bMovement.CurrentSpeed <= 0.05f && bMovement.MoveInput.sqrMagnitude <= 0.01f)
+            {
+                // Idle로 전환
+                bMovement.ChangeState(bMovement._boardIdleState);
+            }
         }
-    
+
         public override void ExitState(PlayerBoardMovement bMovement)
         {
         }

@@ -27,6 +27,8 @@ namespace muchae
 
 
         [Header("참조")]
+        private PlayerStateBase _currentState;
+        public string CurrentStateName => _currentState?.GetType().Name ?? "None";
         private CharacterController _cController;
         private PlayerInputReader _pInput;
         private PlayerCameraLook _playerCamera;
@@ -60,8 +62,8 @@ namespace muchae
         // 바닥 체크
         private Vector3 GroundCheckPosition => transform.position + Vector3.down * _groundCheckYOffset;
 
-#region 플레이어 FSM
-        private PlayerStateBase _currentState;
+        #region 플레이어 FSM
+        
         
 
         public PlayerIdleState IdleState = new PlayerIdleState();

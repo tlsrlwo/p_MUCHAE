@@ -18,7 +18,7 @@ namespace muchae
             }
 
             // 보드 탑승 애니메이션 재생
-            bMovement.Animator.CrossFadeInFixedTime("Base Layer.BoardMountingTest", 0.15f);
+            bMovement.Animator.CrossFadeInFixedTime("Base Layer.BoardMounting", 0.15f);
 
             // 탑승 위치 기준으로 위치와 회전 초기화는 BoardController에서
         }
