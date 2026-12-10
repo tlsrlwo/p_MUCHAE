@@ -41,7 +41,7 @@ MonoBehaviour:
     - iconNameOrGuid: 
       colorIndex: 1
       isIconRecursive: 0
-      isColorRecursive: 1
+      isColorRecursive: 0
     - iconNameOrGuid: 
       colorIndex: 1
       isIconRecursive: 0

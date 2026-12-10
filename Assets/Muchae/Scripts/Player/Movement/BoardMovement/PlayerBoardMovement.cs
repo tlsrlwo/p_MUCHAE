@@ -74,9 +74,10 @@ namespace muchae
         public BoardStoredState _storedState = new BoardStoredState();                  // 거치대에 보드가 보관되어있는 상태
         public BoardMountingState _mountingState = new BoardMountingState();            // 거치대에서 빼서 보드를 탑승하려는 상태
         public BoardRidingState _ridingState = new BoardRidingState();                  // 보드를 타고 있는 상태
-        public BoardFallingState _fallingState = new BoardFallingState();              // 보드를 타다가 떨어지는 상태
-        public BoardRecoveringState _recoveringState = new BoardRecoveringState();     // 바닥에 떨어진 보드를 회수하는 상태
-        public BoardIdleState _boardIdleState = new BoardIdleState();                  // 보드 위에 idle 상태로 있는 상태
+        public BoardFallingState _fallingState = new BoardFallingState();               // 보드를 타다가 떨어지는 상태
+        public BoardRecoveringState _recoveringState = new BoardRecoveringState();      // 바닥에 떨어진 보드를 회수하는 상태
+        public BoardIdleState _boardIdleState = new BoardIdleState();                   // 보드 위에 idle 상태로 있는 상태
+        public BoardStoringState _storingState = new BoardStoringState();               // 보드를 다시 거치대에 보관하는 상태
 
         #endregion
 

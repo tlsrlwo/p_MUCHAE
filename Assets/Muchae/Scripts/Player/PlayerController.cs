@@ -106,7 +106,6 @@ namespace muchae
             SetHandIKWeight(0f);
         }
 
-
         public void SwitchToBoardMovement()
         {
             // 기본움직임이 활성화되어있을 경우에만 작동
