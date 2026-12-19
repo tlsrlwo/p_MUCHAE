@@ -20,24 +20,29 @@ namespace muchae
         public Vector2 MoveInput => _inputReader.MoveInput;
         public CharacterController cController => _cController;
 
+        [Header("애니메이션")]
+        public int UpperBodyLayerIndex { get; private set; }
+        public bool RunInput => _inputReader.RunInput;
+
         [Header("보드 참조")]
-        [SerializeField] private Transform _boardSocketTransform;                       // 보드가 거치대에 있어야 할 위치
-        [SerializeField] private Transform _boardRideAnchor;                            // 보드가 위치해야 할 플레이어의 발 밑 위치
+        [SerializeField] private Transform _boardSocketTransform;                           // 보드가 거치대에 있어야 할 위치
+        [SerializeField] private Transform _boardRideAnchor;                                // 보드가 위치해야 할 플레이어의 발 밑 위치
         [SerializeField] private BoardController _boardController;
-        [SerializeField] private Transform _boardPlacementPoint;                        // 보드를 내려놓을때 위치
-        [SerializeField] private Transform _boardMovementPoint;                         // 보드를 거치대에서 뺄 때 거쳐야 할 위치
+        [SerializeField] private Transform _boardPlacementPoint;                            // 보드를 내려놓을때 위치
+        // [SerializeField] private Transform _boardMovementPoint;                          // 보드를 거치대에서 뺄 때 거쳐야 할 위치
 
 
         public Transform BoardSocketTransform => _boardSocketTransform;
         public Transform BoardRideAnchor => _boardRideAnchor;
         public BoardController BoardController => _boardController;
         public Transform BoardPlacementPoint => _boardPlacementPoint;
-        public Transform BoardMovementPoint => _boardMovementPoint;
+        // public Transform BoardMovementPoint => _boardMovementPoint;
 
         [Header("보드 이동 관련 변수")]
-        [SerializeField] private float _boardSpeed = 12f;                                // 보드 기본 속도
-        [SerializeField] private float _acceleration = 10f;                              // 가속도
-        [SerializeField] private float _deceleration = 2f;                              // 입력이 사라질 시 감속
+        [SerializeField] private float _boardSpeed = 12f;                                   // 보드 기본 속도
+        [SerializeField] private float _acceleration = 10f;                                 // 가속도
+        [SerializeField] private float _deceleration = 2f;                                  // 입력이 사라질 시 감속
+        [SerializeField] private float _braking = 5f;                                       // 브레이크
         [SerializeField] private float _steeringSpeed = 100f;
 
         [SerializeField] private float _currentSpeed = 0f;
@@ -53,8 +58,8 @@ namespace muchae
         public float IdleStoreTime => _idleStoreTime;
 
         [Header("보드 크기")]
-        [SerializeField] private Vector3 _storedBoardScale = new Vector3(4f, 3f, 3f);   // 보드 보관 시 크기
-        [SerializeField] private Vector3 _ridingBoardScale = new Vector3(7f, 5f, 5f);   // 보드의 탑승 시 크기
+        [SerializeField] private Vector3 _storedBoardScale = new Vector3(4f, 3f, 3f);       // 보드 보관 시 크기
+        [SerializeField] private Vector3 _ridingBoardScale = new Vector3(7f, 5f, 5f);       // 보드의 탑승 시 크기
 
         public Vector3 StoredBoardScale => _storedBoardScale;
         public Vector3 RidingBoardScale => _ridingBoardScale;
@@ -71,13 +76,13 @@ namespace muchae
         public float Gravity => _gravity;
 
         #region 보드 FSM
-        public BoardStoredState _storedState = new BoardStoredState();                  // 거치대에 보드가 보관되어있는 상태
-        public BoardMountingState _mountingState = new BoardMountingState();            // 거치대에서 빼서 보드를 탑승하려는 상태
-        public BoardRidingState _ridingState = new BoardRidingState();                  // 보드를 타고 있는 상태
-        public BoardFallingState _fallingState = new BoardFallingState();               // 보드를 타다가 떨어지는 상태
-        public BoardRecoveringState _recoveringState = new BoardRecoveringState();      // 바닥에 떨어진 보드를 회수하는 상태
-        public BoardIdleState _boardIdleState = new BoardIdleState();                   // 보드 위에 idle 상태로 있는 상태
-        public BoardStoringState _storingState = new BoardStoringState();               // 보드를 다시 거치대에 보관하는 상태
+        public BoardStoredState _storedState = new BoardStoredState();                      // 거치대에 보드가 보관되어있는 상태
+        public BoardMountingState _mountingState = new BoardMountingState();                // 거치대에서 빼서 보드를 탑승하려는 상태
+        public BoardRidingState _ridingState = new BoardRidingState();                      // 보드를 타고 있는 상태
+        public BoardFallingState _fallingState = new BoardFallingState();                   // 보드를 타다가 떨어지는 상태
+        public BoardRecoveringState _recoveringState = new BoardRecoveringState();          // 바닥에 떨어진 보드를 회수하는 상태
+        public BoardIdleState _boardIdleState = new BoardIdleState();                       // 보드 위에 idle 상태로 있는 상태
+        public BoardStoringState _storingState = new BoardStoringState();                   // 보드를 다시 거치대에 보관하는 상태
 
         #endregion
 
@@ -93,6 +98,13 @@ namespace muchae
             _inputReader = GetComponent<PlayerInputReader>();
             _cController = GetComponent<CharacterController>();
             _pController = GetComponent<PlayerController>();
+
+            UpperBodyLayerIndex = _anim.GetLayerIndex("Upper Body Layer");
+
+            if (UpperBodyLayerIndex < 0)
+            {
+                Debug.LogError("[PlayerBoardMovement] Upper Body Layer를 찾을 수 없습니다.");
+            }
 
             enabled = false;
         }
@@ -118,13 +130,29 @@ namespace muchae
 
             input = Vector2.ClampMagnitude(input, 1f);
 
-            // 입력이 있을 경우 해당 속도, 없으면 0 
-            float targetSpeed = input.y > 0.1f ? _boardSpeed : 0f;
+            // 목표 속도와 속도 변화량
+            float targetSpeed = 0f;
+            float speedChange = _deceleration;
 
-            // 목표 속도를 향해 서서히 속도 변경
-            float speedChange = targetSpeed > _currentSpeed ? _acceleration : _deceleration;
+            // 가속
+            if (input.y > 0.1f)
+            {
+                targetSpeed = _boardSpeed;
+                speedChange = _acceleration;
+            }
+            else if (input.y < -0.1f)
+            {
+                // 감속
+                targetSpeed = 0f;
+                speedChange = _braking;
+            }
 
-            _currentSpeed = Mathf.MoveTowards(_currentSpeed, targetSpeed, speedChange * deltaTime);
+            // 목표 속도를 향해 서서히 감속,가속
+            _currentSpeed = Mathf.MoveTowards(
+                _currentSpeed,
+                targetSpeed,
+                speedChange * deltaTime
+            );
 
             // 좌우 제어
             if (_currentSpeed > 0.1f)
@@ -145,6 +173,23 @@ namespace muchae
             moveDirection.y = _verticalVelocity;
 
             // 캐릭터 컨트롤러 이동
+            _cController.Move(moveDirection * deltaTime);
+        }
+
+        public void MoveDuringMounting()
+        {
+            float deltaTime = Time.deltaTime;
+
+            Vector3 moveDirection = transform.forward * _pController.RunSpeed;
+
+            // 바닥에 있으면 안 뜨게 방지
+            if (IsGrounded())
+                _verticalVelocity = -2f;
+            else
+                _verticalVelocity += _gravity * deltaTime;
+
+            moveDirection.y = _verticalVelocity;
+
             _cController.Move(moveDirection * deltaTime);
         }
 
@@ -192,6 +237,9 @@ namespace muchae
 
         public void CompleteBoardMounting()
         {
+            // Upper Body Layer 비활성화
+            _anim.SetLayerWeight(UpperBodyLayerIndex, 0f);
+
             ChangeState(_ridingState);
             // _pController.ReleaseHandIK();
         }

@@ -15,6 +15,10 @@ namespace muchae
 
             bMovement.PController.ReleaseHandIK();
             bMovement.ResetMovement();
+            bMovement.Animator.SetLayerWeight(bMovement.UpperBodyLayerIndex, 0f);
+
+            //bMovement.BoardController.ResetModelTransform();
+            bMovement.BoardController.BoardModel.localScale = bMovement.RidingBoardScale;
 
             bMovement.Animator.CrossFadeInFixedTime("Base Layer.BoardLocomotion.BoardRiding", 0.15f);
 

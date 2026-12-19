@@ -28,6 +28,8 @@ namespace muchae
         [SerializeField] private float _normalCenterY = 1f;
         [SerializeField] private float _boardCenterY = 0.9f;
 
+        [Header("플레이어 이동 참조")]
+        public float RunSpeed => _playerMovement.RunSpeed;
 
         private void Awake()
         {
@@ -133,6 +135,9 @@ namespace muchae
 
         public void SwitchToNormalMovement()
         {
+            // 애니메이션 상체 레이어를 0으로 설정
+            _pBoardMovement.Animator.SetLayerWeight(_pBoardMovement.UpperBodyLayerIndex, 0f);
+
             _pBoardMovement.enabled = false;
             _playerMovement.enabled = true;
 
