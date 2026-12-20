@@ -33,8 +33,8 @@ namespace muchae
             {
                 // StoringState 로 전환
                 bMovement.ChangeState(bMovement._storingState);
+                return;
             }
-
         }
         public override void ExitState(PlayerBoardMovement bMovement)
         {

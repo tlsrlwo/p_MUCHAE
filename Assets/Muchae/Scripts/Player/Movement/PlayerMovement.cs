@@ -62,9 +62,7 @@ namespace muchae
         // 바닥 체크
         private Vector3 GroundCheckPosition => transform.position + Vector3.down * _groundCheckYOffset;
 
-        #region 플레이어 FSM
-        
-        
+#region 플레이어 FSM   
 
         public PlayerIdleState IdleState = new PlayerIdleState();
         public PlayerWalkState WalkState = new PlayerWalkState();
@@ -78,7 +76,7 @@ namespace muchae
             Animator.StringToHash("Base Layer.Locomotion.IdleVariants.Idle3")
         };
 
-        #endregion
+#endregion
 
         private void OnEnable()
         {
@@ -104,7 +102,7 @@ namespace muchae
 
         private void Start()
         {
-            ChangeState(IdleState);
+            // ChangeState(IdleState);
         }
 
         private void Update()
@@ -189,7 +187,7 @@ namespace muchae
             // 진행도가 기준값(기본 0.9, 즉 루프의 90%) 이상이면 true
             return loopProgress >= normalizedThreshold;
         }
-        #endregion
+#endregion
 
 #region 움직임
         private void Move()

@@ -10,15 +10,15 @@ namespace muchae
         private BoardStateBase _currentState;
         public string CurrentStateName => _currentState?.GetType().Name ?? "None";
 
-        [SerializeField] private Animator _anim;
-        [SerializeField] private PlayerController _pController;
-        [SerializeField] private PlayerInputReader _inputReader;
-        [SerializeField] private CharacterController _cController;
+        private Animator _anim;
+        private PlayerController _pController;
+        private PlayerInputReader _inputReader;
+        private CharacterController _cController;
 
         public Animator Animator => _anim;
         public PlayerController PController => _pController;
         public Vector2 MoveInput => _inputReader.MoveInput;
-        public CharacterController cController => _cController;
+        public CharacterController CharacterController => _cController;
 
         [Header("애니메이션")]
         public int UpperBodyLayerIndex { get; private set; }
@@ -29,14 +29,11 @@ namespace muchae
         [SerializeField] private Transform _boardRideAnchor;                                // 보드가 위치해야 할 플레이어의 발 밑 위치
         [SerializeField] private BoardController _boardController;
         [SerializeField] private Transform _boardPlacementPoint;                            // 보드를 내려놓을때 위치
-        // [SerializeField] private Transform _boardMovementPoint;                          // 보드를 거치대에서 뺄 때 거쳐야 할 위치
-
 
         public Transform BoardSocketTransform => _boardSocketTransform;
         public Transform BoardRideAnchor => _boardRideAnchor;
         public BoardController BoardController => _boardController;
         public Transform BoardPlacementPoint => _boardPlacementPoint;
-        // public Transform BoardMovementPoint => _boardMovementPoint;
 
         [Header("보드 이동 관련 변수")]
         [SerializeField] private float _boardSpeed = 12f;                                   // 보드 기본 속도
@@ -49,11 +46,9 @@ namespace muchae
         private float _verticalVelocity;
 
         public float BoardSpeed => _boardSpeed;
-        // public float Deceleration => _deceleration;
         public float CurrentSpeed => _currentSpeed;
 
         [Header("보드 보관")]
-        // public float _idleStoreTime { get; private set; }
         [SerializeField] private float _idleStoreTime = 5f;
         public float IdleStoreTime => _idleStoreTime;
 
@@ -95,10 +90,34 @@ namespace muchae
         private void Awake()
         {
             _anim = GetComponentInChildren<Animator>();
+            if (_anim == null)
+            {
+                Debug.LogError("[PlayerBoardMovement] Animator를 찾을 수 없습니다.", this);
+                enabled = false;
+                return;
+            }
             _inputReader = GetComponent<PlayerInputReader>();
+            if (_inputReader == null)
+            {
+                Debug.LogError("[PlayerBoardMovement] InputReader를 찾을 수 없습니다.", this);
+                enabled = false;
+                return;
+            }
             _cController = GetComponent<CharacterController>();
+            if (_cController == null)
+            {
+                Debug.LogError("[PlayerBoardMovement] CharacterController를 찾을 수 없습니다.", this);
+                enabled = false;
+                return;
+            }
             _pController = GetComponent<PlayerController>();
-
+             if (_pController == null)
+            {
+                Debug.LogError("[PlayerBoardMovement] PlayerController 찾을 수 없습니다.", this);
+                enabled = false;
+                return;
+            }
+            
             UpperBodyLayerIndex = _anim.GetLayerIndex("Upper Body Layer");
 
             if (UpperBodyLayerIndex < 0)
@@ -114,7 +133,7 @@ namespace muchae
             _currentState?.UpdateState(this);
         }
 
-        #region 보드 이동
+#region 보드 이동
         // 움직임 변수 초기화
         public void ResetMovement()
         {
@@ -155,7 +174,7 @@ namespace muchae
             );
 
             // 좌우 제어           
-            float speedRatio = Mathf.Clamp01(_currentSpeed / _boardSpeed);
+            float speedRatio = _boardSpeed > 0f ? Mathf.Clamp01(_currentSpeed / _boardSpeed) : 0f;
 
             // 좌우 인풋값 * 회전수치 * 속도비율
             float steeringAmount = input.x * _steeringSpeed * speedRatio;
@@ -196,7 +215,7 @@ namespace muchae
             _cController.Move(moveDirection * deltaTime);
         }
 
-        #endregion
+#endregion
 
         // 보드가 플레이어에서 떨어졌다가 다시 참조하는 함수
         public void RegisterBoard(BoardController board)
