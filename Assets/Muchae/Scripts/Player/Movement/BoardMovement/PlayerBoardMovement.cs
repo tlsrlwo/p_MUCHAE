@@ -154,11 +154,14 @@ namespace muchae
                 speedChange * deltaTime
             );
 
-            // 좌우 제어
-            if (_currentSpeed > 0.1f)
-            {
-                transform.Rotate(0f, input.x * _steeringSpeed * deltaTime, 0f);
-            }
+            // 좌우 제어           
+            float speedRatio = Mathf.Clamp01(_currentSpeed / _boardSpeed);
+
+            // 좌우 인풋값 * 회전수치 * 속도비율
+            float steeringAmount = input.x * _steeringSpeed * speedRatio;
+
+            // 회전 적용 
+            transform.Rotate(0f, steeringAmount * deltaTime, 0f);
 
             // 이동 방향
             Vector3 moveDirection = transform.forward * _currentSpeed;
